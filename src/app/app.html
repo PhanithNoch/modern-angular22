@@ -1,9 +1,8 @@
-<app-navbar/>
+<!-- leanr to pass data between component from parent to child -->
+<app-navbar [cartTotal]="cartTotal()" />
+
 
 <div class="container">
-
-
-
 
 <!-- <h2>Counter App</h2>
 
@@ -11,8 +10,6 @@
 <button (click)="increment()">Increment</button>
 <button (click)="reset()">Reset</button> -->
 <div class="row row-cols-md-3 g-4">
-
-
   @for (pd of products; track $index) {
   <div class="col"> 
  <section class="card" >
@@ -20,10 +17,9 @@
   <div class="card-body">
     <h4 class="card-title">{{pd.name}}</h4>
     <p class="card-text">{{pd.description}}</p>
-    <a href="#" class="btn-solid theme-primary">Add add Cart</a>
+    <a (click)="addToCart(pd)"  class="btn-solid theme-primary">Add add Cart</a>
   </div>
 </section>
-
 </div>
   }
 

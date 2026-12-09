@@ -2,36 +2,63 @@ import { Component, computed, signal,effect } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Navbar } from './navbar/navbar';
 
+interface Product {
+   id: number,
+    name:string,
+    category: string,
+    price: number,
+    color: string,
+    size: any[],
+    image: string,
+    description:string
+}
+interface CartItem extends Product{
+  qauntity:number
+}
+
+// interface CartItem{
+//   product:Product
+//   qauntity:number
+// }
 @Component({
   imports: [RouterOutlet, Navbar],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
+
+
 export class App {
- protected  count = signal(0); // store data and update UI 
+//  protected  count = signal(0); // store data and update UI 
+ protected carts = signal<CartItem[]>(JSON.parse(localStorage.getItem('cart') ?? '[]') );
+ cartTotal = computed(()=>  this.carts().reduce((sum,item)=> sum + item.qauntity,0));
 
  constructor(){
   effect(() => {
-    console.log(`Count : ${this.count()} | Double Count ${this.doubleCount()}`)
-    let storage = {count:this.count(),doubleCount:this.doubleCount()};
-    localStorage.setItem('count',JSON.stringify(storage));
- });
- }
- // computed 
- protected doubleCount = computed(()=> this.count() * 2);
-
- protected increment(){
-  this.count.update((c)=> c + 1);
- }
-
- protected reset(){
-  this.count.set(0);
+    if(this.carts().length > 0){
+          localStorage.setItem('carts',JSON.stringify(this.carts()));
+    }
+  });
  }
 
 
-  
- products = [
+ protected addToCart(product:Product){
+  // is exist in cart? update quantity, else add to cart
+  this.carts.update((carts)=> {
+   const exist =  carts.find((ct)=> ct.id == product.id);
+   if(exist){
+    return carts.map((c)=> c.id == product.id ? {...c,qauntity: c.qauntity + 1} : c);
+   }
+   return [
+      ...carts,
+      { ...product, qauntity: 1 }
+    ];
+  });
+
+
+ }
+
+ products:Product[] = [
   {
     id: 1,
     name: "Classic White T-Shirt",
