@@ -1,33 +1,52 @@
-<!-- leanr to pass data between component from parent to child -->
-<app-navbar [cartTotal]="cartTotal()" />
+<app-navbar [cartTotal]="cartTotal()" [cartItems]="carts()" />
 
+<main class="container py-5">
+  <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-4">
+    @if (productsResources.isLoading()) {
+      <p class="text-center text-body-secondary">Loading products...</p>
+    }
+    @if (productsResources.error()) {
+      <p class="text-center text-danger">Error loading products: {{ productsResources.error()?.message }}</p>
+    }
+    @if (productsResources.hasValue()) {  
+       @for (pd of productsResources.value(); track pd.id ?? $index) {
+      <div class="col">
+        <article class="card h-100 shadow-sm border-0">
+          <div class="ratio ratio-4x3 bg-body-tertiary rounded-top overflow-hidden">
+            <img 
+              [src]="pd.image" 
+              class="card-img-top object-fit-cover" 
+              [alt]="pd.title"
+              loading="lazy">
+          </div>
 
-<div class="container">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <h5 class="card-title mb-0">{{ pd.title }}</h5>
+              @if (pd.price) {
+                <span class="badge theme-secondary fs-6">{{ pd.price  }}</span>
+              }
+            </div>
 
-<!-- <h2>Counter App</h2>
+            <p class="card-text text-body-secondary small flex-grow-1">
+              {{ pd.description }}
+            </p>
 
-<label for=""> Count : {{count()}} | Double Count {{doubleCount()}}</label>
-<button (click)="increment()">Increment</button>
-<button (click)="reset()">Reset</button> -->
-<div class="row row-cols-md-3 g-4">
-  @for (pd of products; track $index) {
-  <div class="col"> 
- <section class="card" >
-  <img [src]="pd.image" class="card-img-top" alt="...">
-  <div class="card-body">
-    <h4 class="card-title">{{pd.name}}</h4>
-    <p class="card-text">{{pd.description}}</p>
-    <a (click)="addToCart(pd)"  class="btn-solid theme-primary">Add add Cart</a>
+            <button 
+              type="button" 
+              (click)="addToCart(pd)" 
+              class="btn btn-solid theme-primary w-100 mt-3">
+              Add to Cart
+            </button>
+          </div>
+        </article>
+      </div>
+    } @empty {
+      <div class="col-12 text-center py-5">
+        <p class="text-body-secondary">No products available right now.</p>
+      </div>
+    }
+      }
+   
   </div>
-</section>
-</div>
-  }
-
-
-</div>
-
-
-
-
-
-</div>
+</main>

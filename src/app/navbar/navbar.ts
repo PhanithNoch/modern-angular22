@@ -1,4 +1,6 @@
 import { Component,input } from '@angular/core';
+import {CartItem} from '../models/product.model';
+
 @Component({
   imports: [],
   selector: 'app-navbar',
@@ -6,5 +8,6 @@ import { Component,input } from '@angular/core';
   templateUrl: './navbar.html',
 })
 export class Navbar {
-  cartTotal = input(0);
+  cartTotal = input<number>(0);
+  cartItems = input<CartItem[]>();
 }
